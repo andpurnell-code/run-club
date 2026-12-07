@@ -1,47 +1,72 @@
-export type ActivityType = 'run'
-export type ReactionType = 'nice-one' | 'good-effort' | 'go-on' | 'heart'
+export interface User { id: string; name: string; photo?: string }
 
-export interface Activity {
+/** A run belongs to one user. Groups only see it through sharedWith. */
+export interface Run {
   id: string
-  memberId: string
+  userId: string
   date: string
+  at?: string
   distance: number
+  durationSec?: number
   note?: string
-  reactions: { memberId: string; type: ReactionType }[]
+  sharedWith: string[]
+  kudos: string[]
 }
 
-export interface Member {
-  id: string
-  name: string
-  target: number
-  role: 'admin' | 'member'
-  createdAt: string
-}
-
+export type GoalKind = 'distance' | 'runs'
+export type GoalStatus = 'active' | 'completed' | 'archived'
 export interface Goal {
   id: string
-  title: string
-  activityType: ActivityType
-  unit: 'km'
+  userId: string
+  kind: GoalKind
+  period: 'week' | 'month'
+  target: number
   startsOn: string
   endsOn: string
-  activities: Activity[]
+  status: GoalStatus
 }
 
-export interface Few {
+export type TargetType = 'finish' | 'time' | 'pb'
+export interface EventTarget { type: TargetType; timeSec?: number }
+export interface RaceEvent {
   id: string
+  ownerId: string
   name: string
-  members: Member[]
-  currentGoal: Goal
-}
-
-export type Club = Few
-
-export interface RunEntry {
   date: string
-  distance: number
-  note?: string
+  distanceKm: number
+  sharedWith: string[]
+  participants: { userId: string; target: EventTarget }[]
 }
 
-export type ProgressStatus = 'on-track' | 'ahead' | 'behind'
-export type Milestone = 25 | 50 | 75 | 100
+export interface Group { id: string; name: string; description?: string; memberIds: string[]; code: string; createdAt: string }
+
+export type Rsvp = 'going' | 'maybe' | 'no'
+export interface PlannedRun {
+  id: string
+  groupId: string
+  organiserId: string
+  date: string
+  time: string
+  place: string
+  distanceKm?: number
+  inviteeIds: string[]
+  rsvps: Record<string, Rsvp>
+  eventId?: string
+}
+
+export interface Post { id: string; groupId: string; fromId: string; text: string; at: string }
+export interface Nudge { id: string; fromId: string; toId: string; runId?: string; groupId?: string; text: string; at: string }
+
+export interface Store {
+  meId: string
+  onboarded: boolean
+  users: User[]
+  groups: Group[]
+  runs: Run[]
+  goals: Goal[]
+  events: RaceEvent[]
+  planned: PlannedRun[]
+  posts: Post[]
+  nudges: Nudge[]
+  celebrations: Record<string, string[]>
+}
